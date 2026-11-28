@@ -37,24 +37,39 @@ qreal Razonamiento::calcularVelocidadBalistica(qreal d, qreal deltaY, qreal thet
     return qSqrt((g * d * d) / denominador);
 }
 
-void Razonamiento::decidir(const Percepcion& percepcion, const MemoriaNivel* memoria,
-                           qreal& outV0, qreal& outThetaRad, short& outTipoProyectil) {
-    short estado = percepcion.getEstadoKirby();
-    bool tendenciaEvasion = (memoria != nullptr) && memoria->hayTendenciaEvasion();
-
+void Razonamiento::seleccionarTipoDisparo(short estado, bool tendenciaEvasion) {
     if (estado == ESTADO_ROCA) {
         tipoProyectilSeleccionado = PROY_PESADO_ROCA;
         tipoDisparoSeleccionado = TIRO_ELEVADO;
-    } else {
-        tipoProyectilSeleccionado = PROY_RAPIDO_LIGERO;
-        if (modoPreventivo || tendenciaEvasion) {
-            tipoDisparoSeleccionado = TIRO_PREVENTIVO;
-        } else if (estado == ESTADO_SALTANDO || estado == ESTADO_GLOBO) {
-            tipoDisparoSeleccionado = TIRO_ELEVADO;
-        } else {
-            tipoDisparoSeleccionado = TIRO_BAJO;
-        }
+        return;
     }
+
+    tipoProyectilSeleccionado = PROY_RAPIDO_LIGERO;
+    if (modoPreventivo || tendenciaEvasion) {
+        tipoDisparoSeleccionado = TIRO_PREVENTIVO;
+    } else if (estado == ESTADO_SALTANDO || estado == ESTADO_GLOBO) {
+        tipoDisparoSeleccionado = TIRO_ELEVADO;
+    } else {
+        tipoDisparoSeleccionado = TIRO_BAJO;
+    }
+}
+
+qreal Razonamiento::ajustarDireccionHorizontal(qreal thetaBaseRad, bool aLaIzquierda) const {
+    if (aLaIzquierda) {
+        return M_PI - thetaBaseRad;
+    }
+    return thetaBaseRad;
+}
+
+void Razonamiento::decidir(const Percepcion& percepcion, const MemoriaNivel* memoria,
+                           qreal& outV0, qreal& outThetaRad, short& outTipoProyectil) {
+    short estado = percepcion.getEstadoKirby();
+    bool tendenciaEvasion = false;
+    if (memoria != nullptr) {
+        tendenciaEvasion = memoria->hayTendenciaEvasion();
+    }
+
+    seleccionarTipoDisparo(estado, tendenciaEvasion);
     outTipoProyectil = tipoProyectilSeleccionado;
 
     qreal d = percepcion.getDistanciaKirby();
@@ -64,28 +79,35 @@ void Razonamiento::decidir(const Percepcion& percepcion, const MemoriaNivel* mem
     qreal deltaY = percepcion.getDeltaY();
 
     if (tipoProyectilSeleccionado == PROY_PESADO_ROCA) {
-
         qreal anguloDirectoGrados = qRadiansToDegrees(qAtan2(deltaY, d));
         qreal anguloGrados = qMax(anguloAltoGrados + 9.0, anguloDirectoGrados + 10.0);
-        if (anguloGrados < 58.0) anguloGrados = 58.0;
-        if (anguloGrados > 80.0) anguloGrados = 80.0;
+        if (anguloGrados < 58.0) {
+            anguloGrados = 58.0;
+        }
+        if (anguloGrados > 80.0) {
+            anguloGrados = 80.0;
+        }
 
         qreal thetaBaseRad = qDegreesToRadians(anguloGrados);
         qreal gEfectiva = Constantes::GRAVEDAD_BASE * Constantes::FACTOR_GRAVEDAD_PESADO;
         outV0 = calcularVelocidadBalistica(d, deltaY, thetaBaseRad, gEfectiva);
-        if (outV0 > 900.0) outV0 = 900.0;
+        if (outV0 > 900.0) {
+            outV0 = 900.0;
+        }
 
-        outThetaRad = percepcion.estaALaIzquierda() ? (M_PI - thetaBaseRad) : thetaBaseRad;
+        outThetaRad = ajustarDireccionHorizontal(thetaBaseRad, percepcion.estaALaIzquierda());
         return;
     }
 
+    qreal margenAngulo = 14.0;
+    qreal anguloMinimo = 18.0;
     if (tipoDisparoSeleccionado == TIRO_PREVENTIVO) {
         deltaY += 55.0;
+        margenAngulo = 16.0;
+        anguloMinimo = 22.0;
     }
 
     qreal anguloDirectoGrados = qRadiansToDegrees(qAtan2(deltaY, d));
-    qreal margenAngulo = (tipoDisparoSeleccionado == TIRO_PREVENTIVO) ? 16.0 : 14.0;
-    qreal anguloMinimo = (tipoDisparoSeleccionado == TIRO_PREVENTIVO) ? 22.0 : 18.0;
     qreal anguloGrados = qMax(anguloMinimo, anguloDirectoGrados + margenAngulo);
     if (anguloGrados > 80.0) {
         anguloGrados = 80.0;
@@ -97,7 +119,7 @@ void Razonamiento::decidir(const Percepcion& percepcion, const MemoriaNivel* mem
         outV0 = 1200.0;
     }
 
-    outThetaRad = percepcion.estaALaIzquierda() ? (M_PI - thetaBaseRad) : thetaBaseRad;
+    outThetaRad = ajustarDireccionHorizontal(thetaBaseRad, percepcion.estaALaIzquierda());
 }
 
 void Razonamiento::activarModoPreventivo(bool activar) {

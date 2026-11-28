@@ -6,7 +6,10 @@
 #include <stdexcept>
 
 Aprendizaje::Aprendizaje(short umbralFallos)
-    : umbralFallos(umbralFallos > 0 ? umbralFallos : 4) {
+    : umbralFallos(4) {
+    if (umbralFallos > 0) {
+        this->umbralFallos = umbralFallos;
+    }
 }
 
 void Aprendizaje::evaluarYRegistrar(const Percepcion& percepcion,
