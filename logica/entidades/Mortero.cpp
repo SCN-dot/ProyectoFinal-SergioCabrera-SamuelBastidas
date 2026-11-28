@@ -5,11 +5,17 @@ Mortero::Mortero(const QPointF& puntoImpacto, qreal tiempoAviso,
                  short danio, qreal radioExplosion)
     : Proyectil(puntoImpacto.x(), -40.0, 0.0, 0.0, Constantes::GRAVEDAD_BASE, danio, 250.0),
       puntoImpacto(puntoImpacto),
-      tiempoAviso(tiempoAviso > 0.0 ? tiempoAviso : 1.5),
+      tiempoAviso(1.5),
       tiempoTranscurrido(0.0),
       enAviso(true),
       exploto(false),
-      radioExplosion(radioExplosion > 0.0 ? radioExplosion : 90.0) {
+      radioExplosion(90.0) {
+    if (tiempoAviso > 0.0) {
+        this->tiempoAviso = tiempoAviso;
+    }
+    if (radioExplosion > 0.0) {
+        this->radioExplosion = radioExplosion;
+    }
     spriteId = Constantes::SPR_MORTERO;
     ancho = 44.0;
     alto = 44.0;
@@ -63,7 +69,10 @@ qreal Mortero::getProgresoAviso() const {
         return 1.0;
     }
     qreal progreso = tiempoTranscurrido / tiempoAviso;
-    return (progreso > 1.0) ? 1.0 : progreso;
+    if (progreso > 1.0) {
+        return 1.0;
+    }
+    return progreso;
 }
 
 qreal Mortero::getRadioExplosion() const {
