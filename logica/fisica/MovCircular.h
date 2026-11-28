@@ -3,13 +3,6 @@
 
 #include "ModeloFisico.h"
 
-/**
- * @brief Modelo de movimiento circular en espiral con radio oscilante.
- * Ecuaciones:
- *   R(t) = (Rmin + Rmax) / 2 + ((Rmax - Rmin) / 2) * sin(tasaExpansion * t)
- *   x(t) = xc + R(t) * cos(omega * t)
- *   y(t) = yc + R(t) * sin(omega * t)
- */
 class MovCircular : public ModeloFisico {
 private:
     qreal xc;
@@ -40,4 +33,4 @@ public:
     qreal getTasaExpansion() const;
 };
 
-#endif // MOVCIRCULAR_H
+#endif

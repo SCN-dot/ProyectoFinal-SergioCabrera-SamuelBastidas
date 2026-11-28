@@ -9,7 +9,7 @@ MovParabolico::MovParabolico(qreal x0, qreal y0, qreal v0, qreal theta, qreal g)
 
 QPointF MovParabolico::calcularPosicion(qreal t) const {
     qreal x = x0 + v0 * qCos(theta) * t;
-    // Signo negativo en Y porque el eje vertical de pantalla crece hacia abajo
+
     qreal y = y0 - (v0 * qSin(theta) * t - 0.5 * g * t * t);
     return QPointF(x, y);
 }
