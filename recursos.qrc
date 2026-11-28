@@ -1,0 +1,29 @@
+<RCC>
+    <qresource prefix="/">
+        <file>recursos/sprites/kirby_reposo.png</file>
+        <file>recursos/sprites/kirby_caminando.png</file>
+        <file>recursos/sprites/kirby_saltando.png</file>
+        <file>recursos/sprites/kirby_globo.png</file>
+        <file>recursos/sprites/kirby_roca.png</file>
+        <file>recursos/sprites/soldado.png</file>
+        <file>recursos/sprites/oficial_patriota.png</file>
+        <file>recursos/sprites/capitan_rifles.png</file>
+        <file>recursos/sprites/proyectil.png</file>
+        <file>recursos/sprites/mortero.png</file>
+        <file>recursos/sprites/campana.png</file>
+        <file>recursos/sprites/bola_cadena.png</file>
+        <file>recursos/sprites/barricada.png</file>
+        <file>recursos/sprites/adoquin.png</file>
+        <file>recursos/sprites/alimento.png</file>
+        <file>recursos/fondos/fondo_menu.png</file>
+        <file>recursos/fondos/fondo_nivel1.png</file>
+        <file>recursos/fondos/fondo_nivel2.png</file>
+        <file>recursos/sonidos/impacto.wav</file>
+        <file>recursos/sonidos/campana.wav</file>
+        <file>recursos/sonidos/adoquin.wav</file>
+        <file>recursos/sonidos/comer.wav</file>
+        <file>recursos/sonidos/puerta.wav</file>
+        <file>recursos/sonidos/mortero.wav</file>
+        <file>recursos/sonidos/musica_fondo.wav</file>
+    </qresource>
+</RCC>
