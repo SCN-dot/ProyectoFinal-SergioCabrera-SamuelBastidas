@@ -4,11 +4,15 @@
 
 Tronco::Tronco(qreal xInicial, qreal velocidadHorizontal, short danio, qreal fuerzaImpacto)
     : Proyectil(xInicial, Constantes::PISO_NIVEL1 - 84.0,
-                velocidadHorizontal > 0.0 ? velocidadHorizontal : 205.0,
+                205.0,
                 M_PI, 0.0, danio, fuerzaImpacto, Constantes::PROY_ESTANDAR),
-      velocidadHorizontal(velocidadHorizontal > 0.0 ? velocidadHorizontal : 205.0),
+      velocidadHorizontal(205.0),
       anguloRotacion(0.0),
       danioPuerta(8) {
+    if (velocidadHorizontal > 0.0) {
+        this->velocidadHorizontal = velocidadHorizontal;
+        modeloTrayectoria.setV0(velocidadHorizontal);
+    }
 
     ancho = 52.0;
     alto = 84.0;

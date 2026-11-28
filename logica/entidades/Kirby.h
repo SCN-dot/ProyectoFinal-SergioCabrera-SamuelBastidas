@@ -32,6 +32,7 @@ private:
     qreal tiempoInvulnerable;
 
     void actualizarSpritePorEstado();
+    void actualizarMovimientoVertical(qreal dt);
 
 public:
     Kirby(qreal x = 140.0, qreal y = 508.0, short saludMaxima = 100);
