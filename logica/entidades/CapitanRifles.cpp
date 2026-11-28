@@ -16,8 +16,12 @@ CapitanRifles::CapitanRifles(qreal x, qreal y)
       bolaCadena(x + 28.0, y + 36.0, 55.0, 175.0, 2.2, 1.4),
       tiempoCombate(0.0),
       faseActual(1),
-      nodoActual(QRandomGenerator::global()->bounded(2) == 0 ? 1 : 4),
-      objetivoActual(posicionNodoH(nodoActual)) {
+      nodoActual(1),
+      objetivoActual(posicionNodoH(1)) {
+    if (QRandomGenerator::global()->bounded(2) != 0) {
+        nodoActual = 4;
+    }
+    objetivoActual = posicionNodoH(nodoActual);
 }
 
 QPointF CapitanRifles::posicionNodoH(int nodo) {
@@ -44,7 +48,10 @@ void CapitanRifles::elegirSiguienteObjetivo() {
     };
     static constexpr int conteoVecinos[6] = {1, 3, 1, 1, 3, 1};
 
-    int indice = (nodoActual >= 0 && nodoActual < 6) ? nodoActual : 1;
+    int indice = 1;
+    if (nodoActual >= 0 && nodoActual < 6) {
+        indice = nodoActual;
+    }
     int opciones = conteoVecinos[indice];
     int eleccion = QRandomGenerator::global()->bounded(opciones);
     nodoActual = vecinos[indice][eleccion];
