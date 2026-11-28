@@ -16,6 +16,8 @@ private:
     bool modoPreventivo;
 
     qreal calcularVelocidadBalistica(qreal d, qreal deltaY, qreal thetaRad, qreal g) const;
+    void seleccionarTipoDisparo(short estado, bool tendenciaEvasion);
+    qreal ajustarDireccionHorizontal(qreal thetaBaseRad, bool aLaIzquierda) const;
 
 public:
     Razonamiento();
