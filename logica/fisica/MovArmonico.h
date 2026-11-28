@@ -3,11 +3,6 @@
 
 #include "ModeloFisico.h"
 
-/**
- * @brief Modelo de Movimiento Armónico Simple (oscilación horizontal).
- * Ecuación:
- *   x(t) = x0 + A * cos(omega * t + fase), donde omega = 2 * pi / T
- */
 class MovArmonico : public ModeloFisico {
 private:
     qreal amplitud;
@@ -29,4 +24,4 @@ public:
     qreal getFase() const;
 };
 
-#endif // MOVARMONICO_H
+#endif

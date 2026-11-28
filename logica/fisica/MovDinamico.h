@@ -3,13 +3,6 @@
 
 #include "ModeloFisico.h"
 
-/**
- * @brief Modelo de dinámica newtoniana con masa variable (a = F / m).
- * Ecuaciones:
- *   ax = Fx / m, ay = Fy / m
- *   x(t) = x0 + v0x * t + 0.5 * ax * t^2
- *   y(t) = y0 + v0y * t + 0.5 * ay * t^2
- */
 class MovDinamico : public ModeloFisico {
 private:
     qreal masa;
@@ -36,4 +29,4 @@ public:
     qreal getFuerzaY() const;
 };
 
-#endif // MOVDINAMICO_H
+#endif

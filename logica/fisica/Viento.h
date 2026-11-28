@@ -3,18 +3,14 @@
 
 #include <QtGlobal>
 
-/**
- * @brief Perturbación ambiental periódica que genera ráfagas de viento horizontal.
- * Emite un aviso previo antes de activar la fuerza física del viento.
- */
 class Viento {
 private:
     qreal fuerza;
-    qreal direccion;       // 1.0 (derecha) o -1.0 (izquierda)
-    qreal periodoRafaga;   // Tiempo entre ráfagas (segundos)
-    qreal tiempoAviso;     // Duración de la alerta previa (segundos)
-    qreal duracionRafaga;  // Duración de la ráfaga activa (segundos)
-    qreal tiempoCiclo;     // Acumulador interno del ciclo actual
+    qreal direccion;
+    qreal periodoRafaga;
+    qreal tiempoAviso;
+    qreal duracionRafaga;
+    qreal tiempoCiclo;
     bool enAviso;
     bool activo;
 
@@ -39,4 +35,4 @@ public:
     qreal getTiempoAviso() const;
 };
 
-#endif // VIENTO_H
+#endif

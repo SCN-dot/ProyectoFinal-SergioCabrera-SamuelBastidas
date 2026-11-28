@@ -3,17 +3,11 @@
 
 #include "ModeloFisico.h"
 
-/**
- * @brief Modelo de tiro parabólico balístico en coordenadas de pantalla.
- * Ecuaciones:
- *   x(t) = x0 + v0 * cos(theta) * t
- *   y(t) = y0 - (v0 * sin(theta) * t - 0.5 * g * t^2)
- */
 class MovParabolico : public ModeloFisico {
 private:
     qreal v0;
-    qreal theta; // Ángulo en radianes
-    qreal g;     // Aceleración gravitacional (>= 0)
+    qreal theta;
+    qreal g;
 
 public:
     MovParabolico(qreal x0 = 0.0, qreal y0 = 0.0,
@@ -31,4 +25,4 @@ public:
     qreal getGravedad() const;
 };
 
-#endif // MOVPARABOLICO_H
+#endif

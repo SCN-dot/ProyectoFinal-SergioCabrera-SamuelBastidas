@@ -4,11 +4,12 @@
 
 Viento::Viento(qreal fuerza, qreal direccion,
                qreal periodoRafaga, qreal tiempoAviso, qreal duracionRafaga)
-    : fuerza(0.0), direccion(direccion >= 0.0 ? 1.0 : -1.0),
+    : fuerza(0.0), direccion(1.0),
       periodoRafaga(8.0), tiempoAviso(1.5),
       duracionRafaga(duracionRafaga), tiempoCiclo(0.0),
       enAviso(false), activo(false) {
     setFuerza(fuerza);
+    setDireccion(direccion);
     setPeriodoRafaga(periodoRafaga);
     setTiempoAviso(tiempoAviso);
     if (duracionRafaga <= 0.0) {
@@ -26,7 +27,7 @@ void Viento::actualizar(qreal dt) {
 
     if (tiempoCiclo >= cicloTotal) {
         tiempoCiclo = std::fmod(tiempoCiclo, cicloTotal);
-        // Alterna dirección en cada nuevo ciclo de ráfaga
+
         direccion = -direccion;
     }
 
@@ -46,7 +47,6 @@ qreal Viento::calcularFuerza(qreal t) const {
     qreal cicloTotal = periodoRafaga + tiempoAviso + duracionRafaga;
     qreal fase = std::fmod(std::abs(t), cicloTotal);
 
-    // Si t está dentro de la ventana de ráfaga activa (o el estado actual está activo)
     if (activo || fase >= periodoRafaga + tiempoAviso) {
         return fuerza * direccion;
     }
@@ -69,7 +69,11 @@ void Viento::setFuerza(qreal fuerza) {
 }
 
 void Viento::setDireccion(qreal direccion) {
-    this->direccion = (direccion >= 0.0) ? 1.0 : -1.0;
+    if (direccion >= 0.0) {
+        this->direccion = 1.0;
+    } else {
+        this->direccion = -1.0;
+    }
 }
 
 void Viento::setPeriodoRafaga(qreal periodo) {
