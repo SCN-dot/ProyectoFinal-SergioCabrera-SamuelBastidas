@@ -4,7 +4,10 @@
 Escalon::Escalon(qreal x, qreal y, qreal ancho, qreal alto, short indice, short cantidadTravesanos)
     : Entidad(x, y, ancho, alto, Constantes::SPR_NINGUNO),
       indice(indice),
-      cantidadTravesanos(cantidadTravesanos > 0 ? cantidadTravesanos : 3) {
+      cantidadTravesanos(3) {
+    if (cantidadTravesanos > 0) {
+        this->cantidadTravesanos = cantidadTravesanos;
+    }
 }
 
 void Escalon::actualizar(qreal dt) {
