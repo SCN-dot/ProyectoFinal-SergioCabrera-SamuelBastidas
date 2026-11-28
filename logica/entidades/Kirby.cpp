@@ -42,8 +42,11 @@ void Kirby::actualizarSpritePorEstado() {
         break;
     case ESTADO_SUELO:
     default:
-        spriteId = (qAbs(velX) > 1.0) ? Constantes::SPR_KIRBY_CAMINANDO
-                                      : Constantes::SPR_KIRBY_REPOSO;
+        if (qAbs(velX) > 1.0) {
+            spriteId = Constantes::SPR_KIRBY_CAMINANDO;
+        } else {
+            spriteId = Constantes::SPR_KIRBY_REPOSO;
+        }
         break;
     }
 }
@@ -71,6 +74,65 @@ void Kirby::actualizarEstado(qreal dt) {
     }
 }
 
+void Kirby::actualizarMovimientoVertical(qreal dt) {
+    posYAnterior = posY;
+
+    if (estado == ESTADO_SALTANDO) {
+        enSuperficie = false;
+        tiempoSalto += dt;
+        QPointF posSalto = modeloSalto.calcularPosicion(tiempoSalto);
+        posY = posSalto.y();
+        velY = -modeloSalto.getV0() * qSin(modeloSalto.getTheta())
+               + modeloSalto.getGravedad() * tiempoSalto;
+
+        if (posY + alto >= pisoY) {
+            posY = pisoY - alto;
+            velY = 0.0;
+            estado = ESTADO_SUELO;
+            tiempoSalto = 0.0;
+            enSuperficie = true;
+        }
+        return;
+    }
+
+    if (estado == ESTADO_GLOBO) {
+        enSuperficie = false;
+        qreal gravedadEfectiva = Constantes::GRAVEDAD_BASE * 0.30;
+        velY += gravedadEfectiva * dt;
+        if (velY > 110.0) {
+            velY = 110.0;
+        }
+        posY += velY * dt;
+
+        if (posY < 20.0) {
+            posY = 20.0;
+            velY = 0.0;
+        }
+        if (posY + alto >= pisoY) {
+            posY = pisoY - alto;
+            velY = 0.0;
+            enSuperficie = true;
+            desinflarGlobo();
+        }
+        return;
+    }
+
+    if (posY + alto < pisoY) {
+        enSuperficie = false;
+        velY += Constantes::GRAVEDAD_BASE * dt;
+        posY += velY * dt;
+        if (posY + alto >= pisoY) {
+            posY = pisoY - alto;
+            velY = 0.0;
+            enSuperficie = true;
+        }
+    } else {
+        posY = pisoY - alto;
+        velY = 0.0;
+        enSuperficie = true;
+    }
+}
+
 void Kirby::actualizar(qreal dt) {
     if (!activa || dt < 0.0) {
         return;
@@ -89,58 +151,7 @@ void Kirby::actualizar(qreal dt) {
     modeloFuerzas.setFuerza(0.0, 0.0);
 
     if (!modoCenital) {
-        posYAnterior = posY;
-
-        if (estado == ESTADO_SALTANDO) {
-            enSuperficie = false;
-            tiempoSalto += dt;
-            QPointF posSalto = modeloSalto.calcularPosicion(tiempoSalto);
-            posY = posSalto.y();
-            velY = -modeloSalto.getV0() * qSin(modeloSalto.getTheta())
-                   + modeloSalto.getGravedad() * tiempoSalto;
-
-            if (posY + alto >= pisoY) {
-                posY = pisoY - alto;
-                velY = 0.0;
-                estado = ESTADO_SUELO;
-                tiempoSalto = 0.0;
-                enSuperficie = true;
-            }
-        } else if (estado == ESTADO_GLOBO) {
-            enSuperficie = false;
-            qreal gravedadEfectiva = Constantes::GRAVEDAD_BASE * 0.30;
-            velY += gravedadEfectiva * dt;
-            if (velY > 110.0) {
-                velY = 110.0;
-            }
-            posY += velY * dt;
-
-            if (posY < 20.0) {
-                posY = 20.0;
-                velY = 0.0;
-            }
-            if (posY + alto >= pisoY) {
-                posY = pisoY - alto;
-                velY = 0.0;
-                enSuperficie = true;
-                desinflarGlobo();
-            }
-        } else {
-            if (posY + alto < pisoY) {
-                enSuperficie = false;
-                velY += Constantes::GRAVEDAD_BASE * dt;
-                posY += velY * dt;
-                if (posY + alto >= pisoY) {
-                    posY = pisoY - alto;
-                    velY = 0.0;
-                    enSuperficie = true;
-                }
-            } else {
-                posY = pisoY - alto;
-                velY = 0.0;
-                enSuperficie = true;
-            }
-        }
+        actualizarMovimientoVertical(dt);
     }
 
     if (posX < 0.0) {
@@ -331,7 +342,10 @@ void Kirby::recibirImpacto(const Proyectil* proyectil) {
 
     if (estado != ESTADO_ROCA || esPesadoRoca) {
         qreal fuerza = proyectil->getFuerzaImpacto() * proyectil->getDireccionHorizontal();
-        qreal masaEfectiva = esPesadoRoca ? masaBase : modeloFuerzas.getMasa();
+        qreal masaEfectiva = modeloFuerzas.getMasa();
+        if (esPesadoRoca) {
+            masaEfectiva = masaBase;
+        }
         modeloFuerzas.setFuerza(fuerza * 15.0, 0.0);
         velX += (fuerza / masaEfectiva) * 4.5;
     }
@@ -351,9 +365,10 @@ void Kirby::recibirDanio(short cantidad, bool ignorarMitigacionRoca) {
         return;
     }
 
-    short danioFinal = (estado == ESTADO_ROCA && !ignorarMitigacionRoca)
-                           ? static_cast<short>(cantidad / 2)
-                           : cantidad;
+    short danioFinal = cantidad;
+    if (estado == ESTADO_ROCA && !ignorarMitigacionRoca) {
+        danioFinal = static_cast<short>(cantidad / 2);
+    }
     salud -= danioFinal;
     if (salud <= 0) {
         salud = 0;
