@@ -7,9 +7,12 @@
 OficialPatriota::OficialPatriota(qreal x, qreal y, qreal tiempoRecarga, short umbralFallos)
     : Enemigo(x, y, 44.0, 52.0, Constantes::SPR_OFICIAL_PATRIOTA, 65.0),
       agente(umbralFallos),
-      tiempoRecarga(tiempoRecarga > 0.0 ? tiempoRecarga : 2.5),
+      tiempoRecarga(2.5),
       tiempoAcumulado(0.0),
       posicionObjetivoX(760.0) {
+    if (tiempoRecarga > 0.0) {
+        this->tiempoRecarga = tiempoRecarga;
+    }
 }
 
 void OficialPatriota::actualizar(qreal dt) {
