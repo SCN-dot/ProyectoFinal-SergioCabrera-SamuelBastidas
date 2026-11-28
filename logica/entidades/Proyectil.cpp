@@ -56,7 +56,10 @@ qreal Proyectil::getFuerzaImpacto() const {
 }
 
 qreal Proyectil::getDireccionHorizontal() const {
-    return (velX >= 0.0) ? 1.0 : -1.0;
+    if (velX >= 0.0) {
+        return 1.0;
+    }
+    return -1.0;
 }
 
 short Proyectil::getTipoProyectil() const {
